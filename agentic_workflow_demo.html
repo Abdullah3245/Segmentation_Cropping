@@ -178,8 +178,8 @@
   /* ============ BIGGER SUB TEAMS — stacked vertically ============ */
   .stage-teams .stage-head h2 { font-size: 26px; }
   .teams-cols {
-    display: grid;
-    grid-template-columns: 1fr;   /* stack hardware + software vertically */
+    display: flex !important;
+    flex-direction: column !important;
     gap: 22px;
   }
   .team-card {
@@ -205,7 +205,7 @@
   /* ============ HOVER-TRIGGERED CARD TRANSITIONS ============ */
   /* When you hover into a card, it lifts and brightens, contents fade up,
      and the loop animation begins. */
-  .stage[data-anim] {
+  .stage {
     position: relative;
     cursor: pointer;
     transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -213,28 +213,33 @@
                 border-color 320ms ease;
     will-change: transform;
   }
-  .stage[data-anim]:hover {
+  .stage:hover {
     transform: translateY(-6px);
     box-shadow: 0 24px 56px rgba(1, 31, 91, 0.18), 0 4px 12px rgba(1, 31, 91, 0.08);
     border-color: var(--penn-navy);
   }
   /* inner content slides up + fades in on hover */
-  .stage[data-anim] .panel,
-  .stage[data-anim] .red-callout {
+  .stage .panel,
+  .stage .red-callout,
+  .stage .why-panel {
     transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
                 opacity 380ms ease;
-    transform: translateY(6px);
-    opacity: 0.78;
+    transform: translateY(12px);
+    opacity: 0;
   }
-  .stage[data-anim]:hover .panel,
-  .stage[data-anim]:hover .red-callout {
+  .stage:hover .panel,
+  .stage:hover .red-callout,
+  .stage:hover .why-panel {
     transform: translateY(0);
     opacity: 1;
   }
-  /* small left/right stagger so the two panels feel like they "arrive" */
-  .stage[data-anim]:hover .two-col > .panel:nth-child(1) { transition-delay: 40ms; }
-  .stage[data-anim]:hover .two-col > .panel:nth-child(2) { transition-delay: 140ms; }
-  .stage[data-anim]:hover .red-callout { transition-delay: 220ms; }
+  /* stagger so panels feel like they "arrive" in sequence */
+  .stage:hover .two-col > .panel:nth-child(1)      { transition-delay: 40ms; }
+  .stage:hover .two-col > .panel:nth-child(2)      { transition-delay: 140ms; }
+  .stage:hover .teams-cols > .panel:nth-child(1)   { transition-delay: 40ms; }
+  .stage:hover .teams-cols > .panel:nth-child(2)   { transition-delay: 140ms; }
+  .stage:hover .red-callout                        { transition-delay: 220ms; }
+  .stage:hover .why-panel                          { transition-delay: 60ms; }
   .stage[data-anim]::before {
     content: "Hover to play ▸";
     position: absolute;
@@ -771,8 +776,8 @@
       <ul class="why-list">
         <li><b style="color: var(--penn-navy);">Problem.</b> Instrument counting is a manual, time-consuming process.</li>
         <li><b style="color: var(--penn-navy);">Solution.</b> Use computer vision to automate counting with a camera mount.</li>
-        <li><b style="color: var(--penn-navy);">Two subteams.</b> Software (vision pipeline) and Hardware (capture rig).</li>
-        <li><b style="color: var(--penn-red);">The gap.</b> No automated, end-to-end instrument check pre- and post-surgery.</li>
+        <li><b style="color: var(--penn-navy);">Two subteams.</b> Software and Hardware.</li>
+        <li><b style="color: var(--penn-red);">Current Issue.</b> No automated, end-to-end instrument check pre- and post-surgery.</li>
       </ul>
     </div>
   </section>
