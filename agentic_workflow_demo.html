@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Penn ADAPT — End-to-End Agentic Workflow</title>
+<style>
+  :root {
+    --bg:        #FFFFFF;
+    --bg-panel:  #F5F7FA;
+    --bg-panel2: #EEF1F6;
+    --penn-navy: #011F5B;
+    --penn-blue: #1F4E96;
+    --penn-red:  #990000;
+    --penn-redB: #B30013;
+    --text:      #1A1A1A;
+    --subtext:   #3A3A3A;
+    --muted:     #6B7280;
+    --divider:   #D7DBE2;
+    --good:      #0A7D3A;
+    --amber:     #B45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 80px; position: relative; z-index: 2; background: var(--bg); }
+
+  /* ============ EMBEDDED SLIDE DECK ============ */
+  .slides-deck {
+    position: relative; z-index: 2;
+    background: var(--bg-panel);
+    padding: 64px 20px 80px;
+  }
+  .slides-deck-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .slides-deck-heading {
+    text-align: center;
+    color: var(--penn-navy);
+    font-size: clamp(22px, 3.4vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+  .slides-deck-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 44px;
+  }
+  .slides-deck-bar {
+    width: 80px; height: 3px;
+    background: var(--penn-red);
+    margin: 0 auto 44px;
+  }
+  .slide-card {
+    margin: 0 auto 36px;
+    max-width: 1100px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(1, 31, 91, 0.10), 0 2px 6px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+    border: 1px solid var(--divider);
+  }
+  .slide-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .slide-card .slide-num {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: #fafbfd;
+    border-top: 1px solid var(--divider);
+  }
+  .slide-card .slide-num .penn-mark { color: var(--penn-navy); }
+  .slides-footer {
+    text-align: center; margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--divider);
+    color: var(--muted); font-size: 12px;
+  }
+  .slides-footer .accent { color: var(--penn-red); font-weight: 700; }
+
+  /* ============ NEW STRUCTURAL ELEMENTS ============ */
+  .pill-tag {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--penn-navy);
+    color: var(--penn-navy);
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .pill-tag.pill-red { border-color: var(--penn-red); color: var(--penn-red); }
+  .red-callout {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: rgba(153, 0, 0, 0.04);
+    border-left: 4px solid var(--penn-red);
+    border-radius: 6px;
+    color: var(--subtext); font-size: 14px;
+    line-height: 1.55;
+  }
+  .red-callout b { color: var(--penn-red); }
+  .cad-block {
+    margin-top: 24px;
+    padding: 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    text-align: center;
+  }
+  .cad-img {
+    max-width: 480px; width: 100%; height: auto;
+    display: block; margin: 0 auto;
+    border-radius: 6px; background: #fff;
+    box-shadow: 0 6px 20px rgba(1, 31, 91, 0.10);
+  }
+  .team-photo { text-align: center; }
+  .team-photo-frame {
+    position: relative; overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(1, 31, 91, 0.14);
+    aspect-ratio: 4 / 3; background: var(--bg-panel);
+  }
+  .team-photo-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+  }
+  .team-photo-frame .photo-missing {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    text-align: center; padding: 20px;
+    color: var(--muted); font-size: 13px;
+  }
+  .team-photo figcaption {
+    margin-top: 12px; font-size: 13px; color: var(--subtext);
+  }
+  .team-photo .cap-label {
+    font-weight: 700; color: var(--penn-red);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 11px; margin-right: 6px;
+  }
+
+  /* ============ BIGGER PROJECT BACKGROUND ============ */
+  .why-panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    padding: 36px 44px;
+    box-shadow: 0 6px 24px rgba(1, 31, 91, 0.06);
+  }
+  .why-panel-label { font-size: 14px; margin-bottom: 22px; }
+  .why-list {
+    list-style: none; padding: 0; margin: 0;
+    font-size: 22px; color: var(--subtext); line-height: 1.55;
+  }
+  .why-list li { padding: 22px 0; border-bottom: 1px solid var(--divider); }
+  .why-list li:last-child { border-bottom: none; }
+  .why-list b { font-size: 24px; margin-right: 6px; }
+
+  /* ============ BIGGER SUB TEAMS — stacked vertically ============ */
+  .stage-teams .stage-head h2 { font-size: 26px; }
+  .teams-cols {
+    display: grid;
+    grid-template-columns: 1fr;   /* stack hardware + software vertically */
+    gap: 22px;
+  }
+  .team-card {
+    padding: 32px 30px !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 24px rgba(1, 31, 91, 0.07);
+  }
+  .team-label {
+    font-size: 16px !important;
+    margin-bottom: 16px !important;
+    letter-spacing: 0.04em;
+  }
+  .team-body {
+    font-size: 17px !important;
+    line-height: 1.65 !important;
+    color: var(--subtext);
+    margin-bottom: 20px !important;
+  }
+  .team-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill-tag.pill-lg { padding: 9px 16px; font-size: 13px; }
+  .red-callout-lg { margin-top: 26px; padding: 18px 22px; font-size: 17px; }
+
+  /* ============ HOVER-TRIGGERED CARD TRANSITIONS ============ */
+  /* When you hover into a card, it lifts and brightens, contents fade up,
+     and the loop animation begins. */
+  .stage[data-anim] {
+    position: relative;
+    cursor: pointer;
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                box-shadow 320ms ease,
+                border-color 320ms ease;
+    will-change: transform;
+  }
+  .stage[data-anim]:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 56px rgba(1, 31, 91, 0.18), 0 4px 12px rgba(1, 31, 91, 0.08);
+    border-color: var(--penn-navy);
+  }
+  /* inner content slides up + fades in on hover */
+  .stage[data-anim] .panel,
+  .stage[data-anim] .red-callout {
+    transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                opacity 380ms ease;
+    transform: translateY(6px);
+    opacity: 0.78;
+  }
+  .stage[data-anim]:hover .panel,
+  .stage[data-anim]:hover .red-callout {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  /* small left/right stagger so the two panels feel like they "arrive" */
+  .stage[data-anim]:hover .two-col > .panel:nth-child(1) { transition-delay: 40ms; }
+  .stage[data-anim]:hover .two-col > .panel:nth-child(2) { transition-delay: 140ms; }
+  .stage[data-anim]:hover .red-callout { transition-delay: 220ms; }
+  .stage[data-anim]::before {
+    content: "Hover to play ▸";
+    position: absolute;
+    top: 14px; right: 18px;
+    font-size: 10px; letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--muted);
+    background: var(--bg-panel);
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--divider);
+    pointer-events: none;
+    transition: opacity 200ms ease, color 200ms ease, border-color 200ms ease;
+    z-index: 4;
+  }
+  .stage[data-anim].is-playing::before {
+    content: "Playing"; color: var(--good); border-color: rgba(10, 125, 58, 0.4);
+  }
+
+  /* ============ 3D INTRO HERO ============ */
+  .intro-3d {
+    position: relative;
+    width: 100%;
+    height: 180vh;   /* tall section so you scroll THROUGH the animation */
+    background: radial-gradient(ellipse at center, #0a1530 0%, #050912 60%, #02040a 100%);
+  }
+  .intro-stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #introCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .intro-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none;
+    z-index: 3;
+  }
+  .intro-overlay .crest {
+    width: 88px; height: 88px;
+    margin-bottom: 22px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    padding: 6px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.2);
+    animation: crest-float 3.5s ease-in-out infinite;
+  }
+  @keyframes crest-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .intro-title {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 800; line-height: 1.0;
+    letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #FFFFFF 0%, #C9D5F0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 30px rgba(255,255,255,0.15);
+  }
+  .intro-title .accent { color: #B30013; -webkit-text-fill-color: #B30013; }
+  .intro-team {
+    margin-top: 14px;
+    font-size: clamp(20px, 3.2vw, 34px);
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.04em;
+    text-transform: none;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+  }
+  .intro-team::before {
+    content: "TEAM ";
+    font-size: 0.42em;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: rgba(179, 0, 19, 0.95);
+    margin-right: 0.55em;
+    vertical-align: 0.35em;
+  }
+  .intro-sub {
+    margin-top: 18px;
+    font-size: clamp(15px, 2vw, 19px);
+    color: rgba(255,255,255,0.78);
+    max-width: 580px; padding: 0 20px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+  }
+  .intro-bar {
+    width: 100px; height: 3px;
+    background: linear-gradient(90deg, #011F5B, #990000);
+    margin: 22px 0 0;
+    box-shadow: 0 0 18px rgba(255,255,255,0.25);
+  }
+  .scroll-hint {
+    position: absolute; bottom: 36px; left: 0; right: 0;
+    text-align: center;
+    color: rgba(255,255,255,0.65);
+    font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+    font-weight: 600;
+    animation: hint-bounce 2s ease-in-out infinite;
+  }
+  .scroll-hint .arrow {
+    display: block; margin: 8px auto 0;
+    width: 22px; height: 22px;
+    border-right: 2px solid rgba(255,255,255,0.65);
+    border-bottom: 2px solid rgba(255,255,255,0.65);
+    transform: rotate(45deg);
+  }
+  @keyframes hint-bounce {
+    0%, 100% { transform: translateY(0); opacity: 0.65; }
+    50% { transform: translateY(8px); opacity: 1; }
+  }
+  /* fade the overlay as you scroll */
+  .intro-overlay.fade { opacity: var(--intro-fade, 1); transition: opacity 0.05s linear; }
+  .scroll-hint.hide { opacity: 0; }
+
+  /* ============ TOP CHROME ============ */
+  .chrome {
+    display: flex; align-items: center; gap: 14px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--divider);
+    margin-bottom: 28px;
+  }
+  .chrome .logo {
+    flex-shrink: 0;
+    background: #FFFFFF;
+    border-radius: 50%;
+    padding: 3px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  .chrome .mark {
+    color: var(--penn-navy); font-weight: 700;
+    letter-spacing: 0.12em; font-size: 13px;
+  }
+  .chrome .sep {
+    width: 1px; height: 18px; background: var(--divider);
+  }
+  .chrome .sub { color: var(--muted); font-size: 13px; }
+  .chrome .grow { flex: 1; }
+  .chrome .meta { color: var(--muted); font-size: 13px; }
+
+  /* ============ HERO ============ */
+  .hero {
+    margin: 24px 0 40px;
+  }
+  .hero .eyebrow {
+    color: var(--penn-navy); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.12em; margin-bottom: 14px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .hero h1 .accent { color: var(--penn-navy); }
+  .hero .underline {
+    width: 120px; height: 4px; background: var(--penn-navy);
+    margin: 18px 0;
+  }
+  .hero p {
+    font-size: 17px; color: var(--subtext); max-width: 800px;
+  }
+
+  /* ============ SECTION-NAV (footer-style) ============ */
+  .section-nav {
+    display: flex; gap: 32px; margin: 28px 0 16px;
+    border-bottom: 1px solid var(--divider); padding-bottom: 16px;
+  }
+  .section-nav .item {
+    cursor: pointer;
+    color: var(--muted); font-size: 13px; font-weight: 500;
+    transition: color 200ms ease;
+  }
+  .section-nav .item.active {
+    color: var(--penn-red); font-weight: 700;
+  }
+
+  /* ============ STEPPER PILLS ============ */
+  .stepper {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 16px 0 28px;
+  }
+  .step-pill {
+    cursor: pointer; user-select: none;
+    padding: 9px 14px; border-radius: 999px;
+    border: 1px solid var(--divider);
+    background: #fff; color: var(--muted);
+    font-size: 12.5px; font-weight: 600;
+    transition: all 200ms ease;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .step-pill .num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--bg-panel2); color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .step-pill.active {
+    background: #fff;
+    border-color: var(--penn-navy);
+    color: var(--penn-navy);
+    box-shadow: 0 4px 16px rgba(1, 31, 91, 0.10);
+  }
+  .step-pill.active .num { background: var(--penn-navy); color: #fff; }
+  .step-pill.done { color: var(--good); border-color: rgba(10, 125, 58, 0.4); }
+  .step-pill.done .num { background: var(--good); color: #fff; }
+  .step-pill.hw { border-left: 4px solid var(--penn-navy); padding-left: 10px; }
+  .step-pill.sw { border-left: 4px solid var(--penn-red); padding-left: 10px; }
+  .step-pill.out { border-left: 4px solid var(--good); padding-left: 10px; }
+
+  /* ============ ORCHESTRATOR DIAGRAM ============ */
+  .orchestrator {
+    background: var(--bg-panel);
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 28px;
+  }
+  .orch-label {
+    font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin-bottom: 14px;
+  }
+  .orch-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+  @media (max-width: 880px) { .orch-grid { grid-template-columns: repeat(3, 1fr); } }
+  .orch-node {
+    background: #fff;
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    padding: 14px 8px 12px;
+    text-align: center;
+    transition: all 250ms ease;
+    border-top: 3px solid var(--penn-navy);
+  }
+  .orch-node.sw { border-top-color: var(--penn-red); }
+  .orch-node.out { border-top-color: var(--good); }
+  .orch-node .grp {
+    font-size: 9px; letter-spacing: 0.12em;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+  .orch-node .ico {
+    width: 38px; height: 38px; margin: 0 auto 8px;
+    border-radius: 50%;
+    background: var(--penn-navy); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px;
+  }
+  .orch-node.sw .ico { background: var(--penn-red); }
+  .orch-node.out .ico { background: var(--good); }
+  .orch-node h4 { font-size: 12px; font-weight: 700; margin-bottom: 2px; color: var(--text); }
+  .orch-node p { font-size: 10px; color: var(--muted); }
+  .orch-node.active { box-shadow: 0 0 0 2px var(--penn-navy), 0 6px 18px rgba(1, 31, 91, 0.18); transform: translateY(-2px); }
+  .orch-node.sw.active { box-shadow: 0 0 0 2px var(--penn-red), 0 6px 18px rgba(153, 0, 0, 0.18); }
+  .orch-node.out.active { box-shadow: 0 0 0 2px var(--good), 0 6px 18px rgba(10, 125, 58, 0.18); }
+
+  .orch-bracket {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 2fr 3fr 1fr;
+    gap: 12px;
+  }
+  .orch-bracket .b {
+    height: 4px; border-radius: 2px;
+    position: relative;
+  }
+  .orch-bracket .b.hw { background: var(--penn-navy); }
+  .orch-bracket .b.sw { background: var(--penn-red); }
+  .orch-bracket .b.out { background: var(--good); }
+  .orch-bracket .label {
+    text-align: center; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; margin-top: 8px;
+  }
+  .orch-bracket .label.hw { color: var(--penn-navy); }
+  .orch-bracket .label.sw { color: var(--penn-red); }
+  .orch-bracket .label.out { color: var(--good); }
+
+  /* ============ STAGE CARD ============ */
+  .stage {
+    background: #fff;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  }
+  .stage-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px; flex-wrap: wrap; gap: 12px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--divider);
+  }
+  .stage-title {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stage-icon {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--penn-navy); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+  }
+  .stage.sw .stage-icon { background: var(--penn-red); }
+  .stage.out .stage-icon { background: var(--good); }
+  .stage h2 {
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.01em; color: var(--text);
+  }
+  .stage h2 .light { color: var(--muted); font-weight: 500; font-size: 16px; }
+  .tool-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; padding: 4px 10px; border-radius: 6px;
+    background: var(--bg-panel);
+    color: var(--penn-red); border: 1px solid var(--divider);
+    white-space: nowrap;
+  }
+  .stage.hw .tool-tag { color: var(--penn-navy); }
+
+  /* ============ TWO COLUMN ============ */
+  .two-col {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px;
+  }
+  @media (max-width: 880px) { .two-col { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--divider);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 320px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel.tight { min-height: auto; }
+  .panel-label {
+    font-size: 11px; letter-spacing: 0.10em; text-transform: uppercase;
+    color: var(--penn-navy); font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .stage.sw .panel-label { color: var(--penn-red); }
+  .stage.out .panel-label { color: var(--good); }
+
+  /* ============ AGENT TRACE LOG ============ */
+  .trace {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--subtext);
+  }
+  .trace .line { opacity: 0; transform: translateX(-8px); transition: all 350ms ease; padding: 1px 0; }
+  .trace .line.show { opacity: 1; transform: none; }
+  .trace .k { color: var(--penn-navy); font-weight: 600; }
+  .stage.sw .trace .k { color: var(--penn-red); }
+  .trace .v { color: var(--text); }
+  .trace .s { color: var(--penn-red); font-weight: 600; }
+  .trace .ok { color: var(--good); font-weight: 600; }
+  .trace .num { color: var(--amber); font-weight: 600; }
+  .trace .arrow { color: var(--muted); }
+
+  /* ============ SVG VIZ ============ */
+  .viz {
+    width: 100%; height: 320px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--divider);
+    position: relative;
+    overflow: hidden;
+  }
+  .viz svg { width: 100%; height: 100%; display: block; }
+
+  .scan-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--penn-red), transparent);
+    box-shadow: 0 0 10px rgba(153, 0, 0, 0.5);
+    opacity: 0;
+  }
+  .scan-line.run { animation: scan 1.6s linear forwards; }
+  @keyframes scan { 0% { top: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+  /* ============ CONTROLS ============ */
+  .controls {
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+    margin-top: 16px;
+  }
+  .btn {
+    cursor: pointer;
+    padding: 11px 22px;
+    border-radius: 8px;
+    border: 1px solid var(--divider);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px; font-weight: 600;
+    transition: all 180ms ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { border-color: var(--penn-navy); color: var(--penn-navy); }
+  .btn.primary {
+    background: var(--penn-navy); color: #fff; border-color: var(--penn-navy);
+  }
+  .btn.primary:hover { background: var(--penn-blue); border-color: var(--penn-blue); color: #fff; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ============ SEGMENTATION OVERLAYS ============ */
+  .seg-box {
+    fill: rgba(1, 31, 91, 0.06);
+    stroke: var(--penn-navy);
+    stroke-width: 1.4;
+    stroke-dasharray: 4 4;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+  .seg-box.show { opacity: 1; animation: dash 1.4s linear infinite; }
+  .seg-box.cat-2 { fill: rgba(153, 0, 0, 0.06); stroke: var(--penn-red); }
+  .seg-box.cat-3 { fill: rgba(31, 78, 150, 0.06); stroke: var(--penn-blue); }
+  .seg-box.cat-4 { fill: rgba(10, 125, 58, 0.06); stroke: var(--good); }
+  @keyframes dash { to { stroke-dashoffset: -16; } }
+  .seg-label {
+    font-family: ui-monospace, monospace; font-size: 8.5px;
+    fill: var(--penn-navy); opacity: 0; font-weight: 700;
+    transition: opacity 250ms ease;
+  }
+  .seg-label.show { opacity: 1; }
+
+  /* ============ REFERENCE TABLE ============ */
+  .ref-table {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+  }
+  .ref-table th, .ref-table td {
+    padding: 7px 8px; text-align: left;
+    border-bottom: 1px solid var(--divider);
+  }
+  .ref-table th { color: var(--muted); font-weight: 600; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .ref-table tr.match {
+    background: rgba(10, 125, 58, 0.06);
+    transition: background 250ms ease;
+  }
+  .ref-table tr.match td.ct, .ref-table tr.match td.mt { color: var(--good); font-weight: 700; }
+  .ref-table td.ct, .ref-table td.mt { text-align: center; }
+
+  /* ============ FINAL VERDICT ============ */
+  .verdict {
+    text-align: center; padding: 36px 20px;
+    border-radius: 12px;
+    background: rgba(10, 125, 58, 0.06);
+    border: 1px solid rgba(10, 125, 58, 0.25);
+    border-left: 6px solid var(--good);
+  }
+  .verdict h3 { color: var(--good); font-size: 32px; font-weight: 800; letter-spacing: -0.01em; }
+  .verdict p { color: var(--subtext); margin-top: 6px; font-size: 14px; }
+
+  /* ============ ANGLE TABS (capture stage) ============ */
+  .angle-tabs {
+    display: flex; gap: 8px; margin-bottom: 12px;
+  }
+  .angle-tab {
+    cursor: pointer;
+    padding: 8px 14px; border-radius: 6px;
+    border: 1px solid var(--divider);
+    background: #fff; color: var(--muted);
+    font-size: 12px; font-weight: 600;
+    transition: all 180ms ease;
+  }
+  .angle-tab.active {
+    background: var(--penn-navy); color: #fff; border-color: var(--penn-navy);
+  }
+
+  /* ============ RED CALLOUT (matching deck) ============ */
+  .red-callout {
+    margin-top: 24px; padding: 14px 18px;
+    background: rgba(153, 0, 0, 0.04);
+    border-left: 4px solid var(--penn-red);
+    border-radius: 6px;
+    color: var(--subtext); font-size: 14px;
+  }
+  .red-callout b { color: var(--penn-red); }
+  .red-callout em { color: var(--penn-red); text-decoration: underline; }
+
+  /* ============ FOOTER ============ */
+  footer {
+    text-align: center; margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--divider);
+    color: var(--muted); font-size: 12px;
+  }
+  footer .accent { color: var(--penn-red); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============================== 3D INTRO HERO ============================== -->
+<section class="intro-3d" id="intro3d">
+  <div class="intro-stage">
+    <canvas id="introCanvas"></canvas>
+    <div class="intro-overlay fade" id="introOverlay">
+      <img class="crest" src="adapt_logo.png" alt="Penn ADAPT crest"/>
+      <h1 class="intro-title">Penn <span class="accent">ADAPT</span></h1>
+      <h2 class="intro-team">Surgical Instrument Detection</h2>
+      <div class="intro-bar"></div>
+      <p class="intro-sub">An end-to-end agentic workflow — from camera to verified count.</p>
+    </div>
+    <div class="scroll-hint" id="scrollHint">
+      Scroll to explore
+      <span class="arrow"></span>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- ============================== TOP CHROME ============================== -->
+  <div class="chrome">
+    <img class="logo" src="adapt_logo.png" alt="Penn ADAPT logo" width="56" height="56"/>
+    <span class="mark">PENN ADAPT</span>
+    <div class="sep"></div>
+    <span class="sub">Surgical Tools Detection</span>
+    <div class="grow"></div>
+    <span class="meta">Hardware · Software · Clinical</span>
+  </div>
+
+  <!-- ============================== STAGE: PROJECT BACKGROUND ============================== -->
+    <section class="stage" data-stage="bg">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">PB</div>
+        <h2>Project Background <span class="light">— why we're building this</span></h2>
+      </div>
+    </div>
+    <div class="why-panel">
+      <div class="panel-label why-panel-label">The why</div>
+      <ul class="why-list">
+        <li><b style="color: var(--penn-navy);">Problem.</b> Instrument counting is a manual, time-consuming process.</li>
+        <li><b style="color: var(--penn-navy);">Solution.</b> Use computer vision to automate counting with a camera mount.</li>
+        <li><b style="color: var(--penn-navy);">Two subteams.</b> Software (vision pipeline) and Hardware (capture rig).</li>
+        <li><b style="color: var(--penn-red);">The gap.</b> No automated, end-to-end instrument check pre- and post-surgery.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: SUB TEAMS ============================== -->
+    <section class="stage stage-teams" data-stage="teams">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">ST</div>
+        <h2>Sub Teams <span class="light">— who does what</span></h2>
+      </div>
+    </div>
+    <div class="two-col teams-cols">
+      <div class="panel team-card" style="min-height: auto;">
+        <div class="panel-label team-label">01 · Hardware — Capture</div>
+        <p class="team-body">
+          Raspberry Pi + Arducam on a fixed mount above the tray. Captures multi-angle still images and feeds them to the agent loop.
+        </p>
+        <div class="team-pills">
+          <span class="pill-tag pill-lg">Raspberry Pi</span>
+          <span class="pill-tag pill-lg">Arducam</span>
+          <span class="pill-tag pill-lg">Linear actuator</span>
+          <span class="pill-tag pill-lg">Multi-angle</span>
+        </div>
+      </div>
+      <div class="panel team-card" style="min-height: auto;">
+        <div class="panel-label team-label" style="color: var(--penn-red);">02 · Software — Verify</div>
+        <p class="team-body">
+          An agentic loop: SAM 3 segments, a Vision Transformer counts, and the result is cross-checked against the digitized HUP LIVER SET-3 reference.
+        </p>
+        <div class="team-pills">
+          <span class="pill-tag pill-red pill-lg">SAM 3</span>
+          <span class="pill-tag pill-red pill-lg">Vision Transformer</span>
+          <span class="pill-tag pill-red pill-lg">GPT agent</span>
+          <span class="pill-tag pill-red pill-lg">RAG reference</span>
+        </div>
+      </div>
+    </div>
+    <div class="red-callout red-callout-lg"><b>Our task:</b> automate tray verification end-to-end, from photo to OR-ready confirmation.</div>
+  </section>
+
+  <!-- ============================== STAGE: END-TO-END WORKFLOW ============================== -->
+  <section class="stage" data-stage="workflow">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">EW</div>
+        <h2>End-to-end workflow <span class="light">— pipeline overview</span></h2>
+      </div>
+    </div>
+    <div class="orchestrator">
+      <div class="orch-label">Pipeline</div>
+      <div class="orch-grid" id="orchGridMain">
+        <div class="orch-node hw"><div class="grp">HARDWARE</div><div class="ico">PI</div><h4>Pi + Arducam</h4><p>Capture image</p></div>
+        <div class="orch-node hw"><div class="grp">HARDWARE</div><div class="ico">MA</div><h4>Multi-angle</h4><p>Top + 30° tilt</p></div>
+        <div class="orch-node sw"><div class="grp">SOFTWARE</div><div class="ico">S3</div><h4>SAM 3</h4><p>Segment regions</p></div>
+        <div class="orch-node sw"><div class="grp">SOFTWARE</div><div class="ico">VT</div><h4>Vision Transformer</h4><p>Peak / valley count</p></div>
+        <div class="orch-node sw"><div class="grp">SOFTWARE</div><div class="ico">RX</div><h4>RAG reference</h4><p>Reference sheet</p></div>
+        <div class="orch-node out"><div class="grp">OUTPUT</div><div class="ico">OK</div><h4>Result</h4><p>Tray complete</p></div>
+      </div>
+      <div class="orch-bracket">
+        <div><div class="b hw"></div><div class="label hw">HARDWARE — capture</div></div>
+        <div><div class="b sw"></div><div class="label sw">SOFTWARE — agentic loop</div></div>
+        <div><div class="b out"></div><div class="label out">OUTPUT</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: HARDWARE — CAPTURE RIG ============================== -->
+  <section class="stage hw" data-stage="capture-rig" data-anim="capture">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">PI</div>
+        <h2>Capture rig <span class="light">— Pi + Arducam on a fixed mount</span></h2>
+      </div>
+      <span class="tool-tag">hardware.capture(angle=0)</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-label">Mount diagram · top-down</div>
+        <div class="viz" id="vizCapture">
+          <svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid meet">
+            <rect x="60" y="240" width="480" height="40" rx="3" fill="rgba(31, 78, 150, 0.18)" stroke="#011F5B" stroke-width="1"/>
+            <text x="300" y="265" fill="#011F5B" font-size="10" font-weight="700" text-anchor="middle">Surgical tray</text>
+            <rect x="100" y="60" width="14" height="180" fill="#6B7280"/>
+            <rect x="92" y="232" width="36" height="12" fill="#6B7280"/>
+            <rect x="100" y="60" width="180" height="12" fill="#6B7280"/>
+            <rect x="260" y="50" width="100" height="60" rx="5" fill="#011F5B"/>
+            <text x="310" y="78" fill="white" font-size="11" font-weight="700" text-anchor="middle">Raspberry Pi</text>
+            <text x="310" y="93" fill="white" font-size="10" text-anchor="middle">+ Arducam</text>
+            <polygon points="285,110 335,110 360,235 260,235" fill="rgba(1,31,91,0.10)" stroke="#011F5B" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="400" y1="60" x2="400" y2="240" stroke="#990000" stroke-width="1.5" marker-start="url(#arrCap)" marker-end="url(#arrCap)"/>
+            <text x="410" y="155" fill="#990000" font-size="11" font-weight="700">12"</text>
+            <text x="410" y="170" fill="#6B7280" font-size="9" font-style="italic">working distance</text>
+            <defs>
+              <marker id="arrCap" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                <polygon points="0 0, 6 3, 0 6" fill="#990000"/>
+              </marker>
+            </defs>
+            <circle id="captureShutter" cx="310" cy="80" r="0" fill="none" stroke="#990000" stroke-width="2" opacity="0"/>
+          </svg>
+        </div>
+      </div>
+      <div class="panel" style="min-height: auto;">
+        <div class="panel-label">Hardware Component</div>
+        <table style="width: 100%; font-size: 13px; color: var(--subtext); border-collapse: collapse;">
+          <tr><td style="padding: 8px 4px; color: var(--muted); width: 40%;">MCU</td><td style="padding: 8px 4px;">Raspberry Pi 4 (4 GB)</td></tr>
+          <tr><td style="padding: 8px 4px; color: var(--muted);">CAMERA</td><td style="padding: 8px 4px;">Arducam IMX519 — 16 MP autofocus</td></tr>
+          <tr><td style="padding: 8px 4px; color: var(--muted);">MOUNT</td><td style="padding: 8px 4px;">Custom CAD bracket (cartesian)</td></tr>
+          <tr><td style="padding: 8px 4px; color: var(--muted);">POWER</td><td style="padding: 8px 4px;">3S LiPo (11.1 V) → DC-DC → Pi</td></tr>
+          <tr><td style="padding: 8px 4px; color: var(--muted);">CAPTURE</td><td style="padding: 8px 4px;">Top-down + 30° tilt (multi-angle)</td></tr>
+          <tr><td style="padding: 8px 4px; color: var(--muted);">LATENCY</td><td style="padding: 8px 4px;">~1.2 s capture-to-prompt</td></tr>
+        </table>
+      </div>
+    </div>
+    <!-- CAD mount image -->
+    <div class="cad-block">
+      <div class="panel-label" style="margin-bottom: 12px;">CAD · Mount Assembly</div>
+      <img src="cad_mount.png" alt="CAD mount assembly" class="cad-img" onerror="this.parentElement.querySelector('.cad-missing').style.display='block'; this.style.display='none';"/>
+      <div class="cad-missing" style="display:none; padding: 24px; background: var(--bg-panel); border: 1px dashed var(--divider); border-radius: 8px; text-align: center; color: var(--muted); font-size: 13px;">
+        Drop the CAD render in the project folder as <b>cad_mount.png</b> and refresh.
+      </div>
+    </div>
+    <div class="red-callout"><b>Why a Pi:</b> cheap, programmable, and small enough to clamp directly above the SPD inspection table.</div>
+  </section>
+
+  <!-- ============================== STAGE: MULTI-ANGLE ============================== -->
+  <section class="stage hw" data-stage="multi-angle" data-anim="angle">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">MA</div>
+        <h2>Multi-angle capture handles occlusion</h2>
+      </div>
+      <span class="tool-tag">hardware.capture(angles=[-30, 0, +30])</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-label">Three frames per tray · auto-cycling</div>
+        <div class="angle-tabs">
+          <div class="angle-tab" data-angle="-30">Tilt -30°</div>
+          <div class="angle-tab active" data-angle="0">Top-down 0°</div>
+          <div class="angle-tab" data-angle="30">Tilt +30°</div>
+        </div>
+        <div class="viz" id="vizAngle" style="height: 240px;">
+          <svg viewBox="0 0 600 240" preserveAspectRatio="xMidYMid meet">
+            <rect x="20" y="20" width="560" height="200" rx="6" fill="#EEF1F6" stroke="#D7DBE2"/>
+            <g id="angleHandles"></g>
+            <text x="300" y="225" fill="#6B7280" font-size="10" text-anchor="middle" id="angleReadoutMain">angle: 0°</text>
+          </svg>
+        </div>
+      </div>
+      <div class="panel" style="min-height: auto;">
+        <div class="panel-label">Per-frame purpose</div>
+        <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--subtext); line-height: 1.7;">
+          <li style="padding: 8px 0; border-bottom: 1px solid var(--divider);"><b style="color: var(--penn-navy);">Top-down 0°</b> — counts handles via vertical sweep.</li>
+          <li style="padding: 8px 0; border-bottom: 1px solid var(--divider);"><b style="color: var(--penn-navy);">Tilt +30°</b> — recovers occluded shafts behind stacks.</li>
+          <li style="padding: 8px 0;"><b style="color: var(--penn-navy);">Tilt -30°</b> — cross-validates handle counts.</li>
+        </ul>
+        <div class="red-callout" style="margin-top: 18px;"><b>Output:</b> 3 photos / tray, sent to the agent loop with EXIF angle metadata.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: SAM 3 ============================== -->
+  <section class="stage sw" data-stage="sam3" data-anim="sam3">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">S3</div>
+        <h2>Step 1 — SAM 3 segmentation</h2>
+      </div>
+      <span class="tool-tag">tools.sam3.segment(image, prompts=[...])</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-label">Tray set up (HUP LIVER SET-3) · SAM 3 output (12 clusters)</div>
+        <div class="viz" id="vizSam3">
+          <svg viewBox="0 0 600 320" preserveAspectRatio="xMidYMid meet">
+            <rect x="20" y="20" width="560" height="280" rx="6" fill="#EEF1F6" stroke="#D7DBE2"/>
+            <g id="sam3Boxes"></g>
+          </svg>
+          <div class="scan-line" id="scanSam3"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">Tool call</div>
+        <div class="trace" id="traceSam3">
+          <div class="line show"><span class="s">tools.sam3.segment</span>(</div>
+          <div class="line show"><span class="arrow">  image</span>=<span class="v">tray_top</span>,</div>
+          <div class="line show"><span class="arrow">  prompts</span>=[<span class="v">"clamps"</span>, <span class="v">"forceps"</span>,</div>
+          <div class="line show"><span class="arrow">           </span><span class="v">"scissors"</span>, <span class="v">"knives"</span>,</div>
+          <div class="line show"><span class="arrow">           </span><span class="v">"needle holders"</span>]</div>
+          <div class="line show">)</div>
+          <div class="line show"><span class="ok">→</span> 12 clusters</div>
+          <div class="line show"><span class="ok">→</span> mean conf <span class="num">0.92</span></div>
+          <div class="line show"><span class="k">→ next</span>: ViT count</div>
+        </div>
+        <div class="red-callout" style="margin-top: 14px;"><b>Complexity:</b> the real tray has 19 categories and 167 instruments — far beyond a single bounding box.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: VISION TRANSFORMER ============================== -->
+  <section class="stage sw" data-stage="vit" data-anim="vit">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">VT</div>
+        <h2>Step 2 — Vision Transformer counts each cluster</h2>
+      </div>
+      <span class="tool-tag">tools.vit.count(cluster, model="ViT-B/16")</span>
+    </div>
+    <div class="two-col">
+      <div class="panel" style="min-height: auto;">
+        <div class="panel-label">Patch attention · cluster_01 (mosquito clamps)</div>
+        <div class="viz" style="height: 200px;">
+          <svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMid meet">
+            <g id="vitGridMain"></g>
+            <g id="vitMarkersMain"></g>
+            <text x="300" y="195" fill="#6B7280" font-size="10" font-style="italic" text-anchor="middle">attention →</text>
+          </svg>
+        </div>
+        <div class="panel-label" style="margin-top: 14px;">Peak / valley analysis (regression-head output)</div>
+        <div class="viz" style="height: 160px;">
+          <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+            <line x1="40" y1="140" x2="580" y2="140" stroke="#D7DBE2" stroke-width="1"/>
+            <line x1="40" y1="20" x2="40" y2="140" stroke="#D7DBE2" stroke-width="1"/>
+            <text x="40" y="14" fill="#6B7280" font-size="9" font-family="ui-monospace,monospace">activation →</text>
+            <text x="540" y="155" fill="#6B7280" font-size="9" font-family="ui-monospace,monospace">x position</text>
+            <path id="peakCurveMain" stroke="#990000" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="peakDotsMain"></g>
+          </svg>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-label">ViT output</div>
+        <div style="text-align:center; margin: 16px 0 8px;">
+          <div style="font-size: 80px; font-weight: 800; color: var(--good); line-height: 1;" id="vitCountMain">—</div>
+          <div style="color: var(--subtext); font-size: 13px; margin-top: 8px;">mosquito clamps detected</div>
+        </div>
+        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--divider);">
+          <div class="trace" style="font-size: 11.5px; line-height: 1.85;">
+            <div class="line show"><span class="arrow">model     </span><span class="v">ViT-B/16</span></div>
+            <div class="line show"><span class="arrow">head      </span><span class="v">regression</span></div>
+            <div class="line show"><span class="arrow">loss      </span><span class="v">MAE = 0.3</span></div>
+            <div class="line show"><span class="arrow">peaks     </span><span class="num" id="peakCountInlineMain">—</span></div>
+            <div class="line show"><span class="arrow">fallback  </span><span class="v">scipy.find_peaks</span></div>
+          </div>
+        </div>
+        <div class="red-callout" style="margin-top: 14px;"><b>Why ViT:</b> global attention beats 1-D peak-detect for overlapping handles. find_peaks stays as fallback.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: REFERENCE SHEET (RAG) ============================== -->
+  <section class="stage sw" data-stage="ref" data-anim="ref">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">RX</div>
+        <h2>Step 3 — Cross-check with the reference sheet (RAG)</h2>
+      </div>
+      <span class="tool-tag">memory.lookup("HUP_LIVER_SET_3")</span>
+    </div>
+    <div class="two-col">
+      <div class="panel" style="min-height: auto;">
+        <div class="panel-label">Reference sheet · expected vs. counted (excerpt)</div>
+        <table class="ref-table" id="refTableMain">
+          <thead><tr><th>Category</th><th>Instrument</th><th>Catalog</th><th>Req</th><th>Cnt</th><th>Match</th></tr></thead>
+          <tbody>
+            <tr data-row="0"><td>Hooks &amp; Retr.</td><td>Cushing Vein Retractor 9"</td><td>50-1020</td><td class="ct">2</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="1"><td>Forceps</td><td>DeBakey Atraugrip 12"</td><td>34-2984</td><td class="ct">4</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="2"><td>Knife</td><td>#3 Knife Handle (Long)</td><td>11-5535</td><td class="ct">1</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="3"><td>Clamps</td><td>Mosquito Clamp Straight 5"</td><td>32-4000</td><td class="ct">8</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="4"><td>Clamps</td><td>Allis Clamp 6"</td><td>32-7000</td><td class="ct">6</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="5"><td>Scissors</td><td>Metzenbaum 7" Gold</td><td>36-5016</td><td class="ct">2</td><td class="ct">—</td><td class="mt">—</td></tr>
+            <tr data-row="6"><td>Bulldogs</td><td>Vasc. Bulldog Angled 45°</td><td>35-3189</td><td class="ct">2</td><td class="ct">—</td><td class="mt">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" style="min-height: auto;">
+        <div class="panel-label">Tray totals</div>
+        <div style="text-align: center; margin: 14px 0;">
+          <div style="font-size: 80px; font-weight: 800; color: var(--good); line-height: 1;">167</div>
+          <div style="color: var(--subtext); font-size: 13px; margin-top: 6px;">instruments accounted for</div>
+        </div>
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--divider);">
+          <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;"><span style="color: var(--muted);">Categories</span><b>19 / 19</b></div>
+          <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;"><span style="color: var(--muted);">SKUs</span><b>53 / 53</b></div>
+          <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;"><span style="color: var(--muted);">Confidence</span><b>0.94</b></div>
+          <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px;"><span style="color: var(--muted);">Latency</span><b>1.8 s</b></div>
+        </div>
+        <div class="red-callout" style="margin-top: 14px;"><b>Result:</b> tray complete — surfaced to OR staff before the case begins.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: DEMO TIME ============================== -->
+  <section class="stage out" data-stage="demo">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">DT</div>
+        <h2>Demo Time</h2>
+      </div>
+    </div>
+    <div class="verdict">
+      <h3>Tray verified — ready for the OR ✓</h3>
+      <p>End-to-end pipeline · 5 tool calls · 0 manual recounts</p>
+      <p style="margin-top: 14px;"><b>Latency 1.8 s</b> · 167 / 167 instruments accounted for</p>
+    </div>
+  </section>
+
+  <!-- ============================== STAGE: TEAM PHOTOS ============================== -->
+  <section class="stage" data-stage="team">
+    <div class="stage-head">
+      <div class="stage-title">
+        <div class="stage-icon">TY</div>
+        <h2>Thanks <span class="light">— questions, feedback, OR-pilot leads welcome</span></h2>
+      </div>
+    </div>
+    <div class="two-col">
+      <figure class="team-photo">
+        <div class="team-photo-frame">
+          <img src="team_shadowing.jpg" alt="Shadowing in OR" onerror="this.parentElement.querySelector('.photo-missing').style.display='flex'; this.style.display='none';"/>
+          <div class="photo-missing" style="display:none;">Drop <b>team_shadowing.jpg</b> in the folder.</div>
+        </div>
+        <figcaption><span class="cap-label">Shadowing</span> · OR104 — observing a sterile-processing handoff</figcaption>
+      </figure>
+      <figure class="team-photo">
+        <div class="team-photo-frame">
+          <img src="team_vaccine.jpg" alt="Last-minute vaccine" onerror="this.parentElement.querySelector('.photo-missing').style.display='flex'; this.style.display='none';"/>
+          <div class="photo-missing" style="display:none;">Drop <b>team_vaccine.jpg</b> in the folder.</div>
+        </div>
+        <figcaption><span class="cap-label">Last-minute vaccine</span></figcaption>
+      </figure>
+    </div>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div style="padding: 14px; background: var(--bg-panel); border-left: 4px solid var(--penn-navy); border-radius: 6px;">
+        <div style="font-size: 10px; letter-spacing: 0.10em; color: var(--penn-navy); font-weight: 700; margin-bottom: 4px;">PROJECT</div>
+        <div style="font-size: 14px; color: var(--text);">Penn ADAPT — Surgical Instrument Detection</div>
+      </div>
+      <div style="padding: 14px; background: var(--bg-panel); border-left: 4px solid var(--penn-red); border-radius: 6px;">
+        <div style="font-size: 10px; letter-spacing: 0.10em; color: var(--penn-red); font-weight: 700; margin-bottom: 4px;">SUBTEAMS</div>
+        <div style="font-size: 14px; color: var(--text);">Hardware and Software</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Penn ADAPT  ·  <span class="accent">Surgical Tools Detection</span>  ·  Hardware + Software</div>
+  </footer>
+</main>
+
+<!-- ============================== THREE.JS 3D INTRO ============================== -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.140.0/build/three.min.js"></script>
+<script>
+(function() {
+  const canvas = document.getElementById("introCanvas");
+  if (!canvas || typeof THREE === "undefined") return;
+
+  // ========= Scene / camera / renderer =========
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0, 18);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  // ========= Lights — directional + rim for steel shine =========
+  scene.add(new THREE.AmbientLight(0x4a5878, 0.45));
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.4);
+  key.position.set(8, 12, 10);
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0x6688ff, 0.85);
+  rim.position.set(-10, 4, -8);
+  scene.add(rim);
+
+  const accent = new THREE.PointLight(0xff4060, 1.2, 30);
+  accent.position.set(0, 6, 6);
+  scene.add(accent);
+
+  const accent2 = new THREE.PointLight(0x4080ff, 1.0, 30);
+  accent2.position.set(-6, -4, 5);
+  scene.add(accent2);
+
+  // ========= Steel material with high metalness =========
+  const steel = new THREE.MeshStandardMaterial({
+    color: 0xd6dde8,
+    metalness: 1.0,
+    roughness: 0.18,
+    envMapIntensity: 1.2,
+  });
+  const steelDark = new THREE.MeshStandardMaterial({
+    color: 0x9aa4b4,
+    metalness: 1.0,
+    roughness: 0.28,
+  });
+  const goldHandle = new THREE.MeshStandardMaterial({
+    color: 0xc8b46a,
+    metalness: 1.0,
+    roughness: 0.30,
+  });
+
+  // ========= Build a single scissor =========
+  function makeScissor(useGold = false) {
+    const g = new THREE.Group();
+
+    // pivot screw at origin
+    const pivot = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 0.18, 0.28, 16),
+      steelDark
+    );
+    pivot.rotation.x = Math.PI / 2;
+    g.add(pivot);
+
+    // helper to build one half (blade + shank + ring)
+    function makeHalf(angle, ringSide) {
+      const half = new THREE.Group();
+      // blade — long thin pointed shape (flattened cone-ish)
+      const bladeGeom = new THREE.CylinderGeometry(0.04, 0.10, 3.4, 12);
+      const blade = new THREE.Mesh(bladeGeom, steel);
+      blade.position.y = 1.7;
+      half.add(blade);
+      // tip — finer cone at the very end
+      const tip = new THREE.Mesh(
+        new THREE.ConeGeometry(0.04, 0.5, 12),
+        steel
+      );
+      tip.position.y = 3.6;
+      half.add(tip);
+      // shank — the curved bit between pivot and ring
+      const shank = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 1.6, 12),
+        steel
+      );
+      shank.position.y = -0.8;
+      half.add(shank);
+      // ring (handle)
+      const ringMat = useGold ? goldHandle : steel;
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.46, 0.10, 10, 24),
+        ringMat
+      );
+      ring.position.set(ringSide * 0.45, -1.85, 0);
+      ring.rotation.y = Math.PI / 2;
+      half.add(ring);
+      half.rotation.z = angle;
+      return half;
+    }
+
+    g.add(makeHalf(0.10, 1));    // right half (slight outward angle)
+    g.add(makeHalf(-0.10, -1));  // left half
+
+    return g;
+  }
+
+  // ========= Cluster of scissors (original random distribution) =========
+  const cluster = new THREE.Group();
+  scene.add(cluster);
+
+  const N = 14;
+  const scissors = [];
+  for (let i = 0; i < N; i++) {
+    const sc = makeScissor(i === 7); // one gold-handled scissor for variety
+    // arrange in a loose 3D cluster — two concentric rings at varied heights
+    const ring = i < 9 ? 0 : 1;
+    const ringRadius = ring === 0 ? 1.6 : 3.0;
+    const ringIdx = ring === 0 ? i : (i - 9);
+    const ringCount = ring === 0 ? 9 : (N - 9);
+    const θ = (ringIdx / ringCount) * Math.PI * 2 + ring * 0.4;
+    const baseX = Math.cos(θ) * ringRadius;
+    const baseY = (Math.random() - 0.5) * 3.5;
+    const baseZ = Math.sin(θ) * ringRadius;
+    sc.position.set(baseX, baseY, baseZ);
+    sc.rotation.set(
+      Math.random() * Math.PI,
+      Math.random() * Math.PI * 2,
+      Math.random() * Math.PI
+    );
+    sc.scale.setScalar(0.78 + Math.random() * 0.18);
+
+    // random scatter direction (used when scroll progresses)
+    const dir = new THREE.Vector3(
+      baseX + (Math.random() - 0.5) * 4,
+      baseY + (Math.random() - 0.5) * 4,
+      baseZ + (Math.random() - 0.5) * 2
+    ).normalize();
+
+    sc.userData = {
+      basePos: sc.position.clone(),
+      baseRot: sc.rotation.clone(),
+      scatterDir: dir,
+      spinSpeed: (Math.random() - 0.5) * 0.03,
+      tumbleSpeed: (Math.random() - 0.5) * 0.025,
+    };
+
+    cluster.add(sc);
+    scissors.push(sc);
+  }
+
+
+  // ========= Floating dust particles — two layers with size variation =========
+  function makeDustLayer(count, spread, size, color, opacity) {
+    const geom = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3]     = (Math.random() - 0.5) * spread;
+      pos[i * 3 + 1] = (Math.random() - 0.5) * spread * 0.6;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * spread * 0.6;
+    }
+    geom.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return new THREE.Points(
+      geom,
+      new THREE.PointsMaterial({ color, size, transparent: true, opacity })
+    );
+  }
+  const dust  = makeDustLayer(420, 32, 0.035, 0xb0c0e0, 0.50);   // small near dust
+  const dust2 = makeDustLayer(140, 26, 0.075, 0xff8080, 0.28);   // larger red-tinted highlights
+  const dust3 = makeDustLayer(110, 28, 0.06,  0x80a0ff, 0.32);   // larger blue-tinted highlights
+  scene.add(dust, dust2, dust3);
+
+  // ========= Resize =========
+  function onResize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener("resize", onResize);
+
+  // ========= Scroll progress (0..1 across hero) =========
+  let scrollProgress = 0;
+  const introEl = document.getElementById("intro3d");
+  const overlay = document.getElementById("introOverlay");
+  const hint = document.getElementById("scrollHint");
+  function updateScroll() {
+    const rect = introEl.getBoundingClientRect();
+    const h = window.innerHeight;
+    // intro section is 180vh tall; we get ~80vh of scroll while sticky.
+    // Map -rect.top from 0..(intro.height - h) to 0..1
+    const scrollable = Math.max(1, introEl.offsetHeight - h);
+    scrollProgress = Math.max(0, Math.min(1, -rect.top / scrollable));
+    overlay.style.setProperty("--intro-fade", String(Math.max(0, 1 - scrollProgress * 1.4)));
+    hint.classList.toggle("hide", scrollProgress > 0.04);
+  }
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  // ========= Animate =========
+  let t0 = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.05, (now - t0) / 1000);
+    t0 = now;
+
+    // gentle global rotation when at rest, faster when scrolling
+    cluster.rotation.y += (0.15 + scrollProgress * 0.6) * dt;
+    cluster.rotation.x = Math.sin(now * 0.0004) * 0.15;
+
+    // each scissor scatters + tumbles based on scrollProgress
+    const scatterDist = scrollProgress * 14;
+    const eased = scrollProgress * scrollProgress;
+    scissors.forEach(sc => {
+      const ud = sc.userData;
+      // position: drift outward as we scroll
+      sc.position.copy(ud.basePos).addScaledVector(ud.scatterDir, scatterDist);
+      // rotation: gentle spin always, faster tumble on scroll
+      sc.rotation.x = ud.baseRot.x + now * 0.0006 * ud.tumbleSpeed * 50 + scrollProgress * 6;
+      sc.rotation.y = ud.baseRot.y + now * 0.0006 * ud.spinSpeed * 50 + scrollProgress * 4;
+      sc.rotation.z = ud.baseRot.z + scrollProgress * 3;
+      // scale fade-out as scattered
+      const sBase = 0.78 + ((sc.userData.basePos.length() / 3.0) * 0.05);
+      sc.scale.setScalar(sBase * (1 - eased * 0.7));
+    });
+
+
+    // dust drifts at different speeds per layer — feels like floating particles
+    dust.rotation.y  += 0.0009;
+    dust2.rotation.x += 0.0005;
+    dust2.rotation.y -= 0.0006;
+    dust3.rotation.z += 0.0004;
+    const fade = (1 - scrollProgress);
+    dust.material.opacity  = 0.50 * fade;
+    dust2.material.opacity = 0.28 * fade;
+    dust3.material.opacity = 0.32 * fade;
+
+    // animate accent point lights for moving shine on the steel
+    accent.position.x = Math.cos(now * 0.0008) * 6;
+    accent.position.z = Math.sin(now * 0.0008) * 6;
+    accent2.position.x = Math.cos(now * 0.0006 + 1.5) * 5;
+    accent2.position.y = Math.sin(now * 0.0006 + 1.5) * 4;
+
+    // camera subtly pulls in as you scroll (parallax depth)
+    camera.position.z = 18 - scrollProgress * 4;
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+
+<script>
+(function() {
+  // ====================== HELPERS ======================
+  function buildHandles(targetId, count, color, tilt) {
+    const g = document.getElementById(targetId);
+    if (!g) return;
+    g.innerHTML = "";
+    const startX = 50, endX = 550;
+    const spacing = (endX - startX) / Math.max(1, count - 1);
+    for (let i = 0; i < count; i++) {
+      const x = startX + i * spacing;
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x); c.setAttribute("cy", 50);
+      c.setAttribute("r", 4); c.setAttribute("fill", color);
+      g.appendChild(c);
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", x); l.setAttribute("y1", 54);
+      l.setAttribute("x2", x + tilt * 80); l.setAttribute("y2", 200);
+      l.setAttribute("stroke", color); l.setAttribute("stroke-width", 1.5);
+      g.appendChild(l);
+    }
+  }
+
+  function build12Segs(targetId) {
+    const g = document.getElementById(targetId);
+    if (!g) return;
+    g.innerHTML = "";
+    const cats = [
+      { l: "Mosq. clamps p=0.96", cls: "" },
+      { l: "Hemostats p=0.93", cls: "" },
+      { l: "Kelly clamps p=0.91", cls: "" },
+      { l: "Allis clamps p=0.89", cls: "" },
+      { l: "Forceps p=0.94", cls: "cat-2" },
+      { l: "DeBakey p=0.92", cls: "cat-2" },
+      { l: "Needle hold. p=0.95", cls: "cat-2" },
+      { l: "Scissors p=0.90", cls: "cat-3" },
+      { l: "Mayo / Metz. p=0.88", cls: "cat-3" },
+      { l: "Towel clips p=0.97", cls: "cat-4" },
+      { l: "Bulldogs p=0.85", cls: "cat-4" },
+      { l: "Knives p=0.93", cls: "cat-2" },
+    ];
+    const cols = 4, rows = 3;
+    const totalW = 540, totalH = 260, padX = 30, padY = 30;
+    const cellW = (totalW - 30) / cols - 10, cellH = (totalH - 30) / rows - 10;
+    cats.forEach((cat, i) => {
+      const ci = i % cols, ri = Math.floor(i / cols);
+      const x = padX + ci * (cellW + 10);
+      const y = padY + ri * (cellH + 10);
+      const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      r.setAttribute("class", "seg-box " + cat.cls);
+      r.setAttribute("data-i", i);
+      r.setAttribute("x", x); r.setAttribute("y", y);
+      r.setAttribute("width", cellW); r.setAttribute("height", cellH);
+      r.setAttribute("rx", 4);
+      g.appendChild(r);
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      t.setAttribute("class", "seg-label");
+      t.setAttribute("data-i", i);
+      t.setAttribute("x", x + 5); t.setAttribute("y", y + 14);
+      t.textContent = cat.l;
+      g.appendChild(t);
+    });
+  }
+
+  function buildVitGrid(targetId) {
+    const g = document.getElementById(targetId);
+    if (!g) return;
+    g.innerHTML = "";
+    const N = 8;
+    const offsetX = 80, offsetY = 20, totalW = 440, totalH = 160;
+    const cellW = totalW / N, cellH = totalH / N;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const distFromTop = Math.abs(r - 1);
+        const intensity = Math.max(0, 1 - distFromTop / 3);
+        const peakBoost = (r === 1) ? 0.4 : 0;
+        const t = Math.min(1, intensity + peakBoost);
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", offsetX + c * cellW + 1);
+        rect.setAttribute("y", offsetY + r * cellH + 1);
+        rect.setAttribute("width", cellW - 2);
+        rect.setAttribute("height", cellH - 2);
+        rect.setAttribute("fill", `rgba(153, 0, 0, ${t * 0.7})`);
+        rect.setAttribute("stroke", "#D7DBE2");
+        rect.setAttribute("stroke-width", "0.4");
+        rect.setAttribute("opacity", "0");
+        rect.setAttribute("class", "vit-cell-main");
+        g.appendChild(rect);
+      }
+    }
+  }
+
+  function drawPeakGraph(curveId, dotsId, numPeaks, onCount) {
+    const curve = document.getElementById(curveId);
+    const dotsG = document.getElementById(dotsId);
+    if (!curve) return;
+    curve.setAttribute("d", "");
+    dotsG.innerHTML = "";
+    const W = 540, H = 120, x0 = 40, y0 = 140;
+    const N = 240;
+    const points = [], peakXs = [];
+    for (let i = 0; i < N; i++) {
+      const xn = i / (N - 1);
+      const xpx = x0 + xn * W;
+      let v = 0;
+      for (let p = 0; p < numPeaks; p++) {
+        const px = (p + 0.5) / numPeaks;
+        v += Math.exp(-Math.pow((xn - px) / (0.42 / numPeaks), 2));
+      }
+      const ypx = y0 - v * (H - 25);
+      points.push([xpx, ypx]);
+    }
+    for (let p = 0; p < numPeaks; p++) {
+      const px = (p + 0.5) / numPeaks;
+      peakXs.push(x0 + px * W);
+    }
+    let drawn = 0;
+    function step() {
+      drawn = Math.min(N, drawn + 8);
+      const d = points.slice(0, drawn).map((pt, i) => (i === 0 ? "M" : "L") + pt[0].toFixed(1) + " " + pt[1].toFixed(1)).join(" ");
+      curve.setAttribute("d", d);
+      if (drawn < N) requestAnimationFrame(step);
+      else markPeaks();
+    }
+    function markPeaks() {
+      let i = 0;
+      function pop() {
+        if (i >= peakXs.length) { onCount && onCount(numPeaks); return; }
+        const cx = peakXs[i];
+        const idx = Math.round((cx - x0) / W * (N - 1));
+        const cy = points[idx][1];
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", cx); c.setAttribute("cy", cy);
+        c.setAttribute("r", 4); c.setAttribute("fill", "#0A7D3A");
+        dotsG.appendChild(c);
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", cx); t.setAttribute("y", cy - 10);
+        t.setAttribute("fill", "#0A7D3A");
+        t.setAttribute("font-family", "ui-monospace, monospace");
+        t.setAttribute("font-size", "9");
+        t.setAttribute("font-weight", "700");
+        t.setAttribute("text-anchor", "middle");
+        t.textContent = i + 1;
+        dotsG.appendChild(t);
+        onCount && onCount(i + 1);
+        i++;
+        setTimeout(pop, 90);
+      }
+      pop();
+    }
+    step();
+  }
+
+  // ====================== ONE-TIME BUILDS ======================
+  buildHandles("angleHandles", 18, "#011F5B", 0);
+  build12Segs("sam3Boxes");
+  buildVitGrid("vitGridMain");
+
+  // ====================== LOOP FACTORIES ======================
+  // Each animation starts on mouseenter and stops on mouseleave (or tap on touch).
+  // While running, it resets and replays infinitely on a fixed cadence.
+  const loops = {};   // anim_id -> { stop: fn }
+
+  function loopShutter(section) {
+    const sh = section.querySelector("#captureShutter");
+    if (!sh) return null;
+    let raf = 0;
+    let cancelled = false;
+    function pulse() {
+      if (cancelled) return;
+      const start = performance.now();
+      function frame(t) {
+        if (cancelled) return;
+        const p = Math.min(1, (t - start) / 800);
+        const r = 60 * p;
+        const op = 1 - p;
+        sh.setAttribute("r", r.toFixed(1));
+        sh.setAttribute("opacity", op.toFixed(2));
+        if (p < 1) raf = requestAnimationFrame(frame);
+        else setTimeout(pulse, 1800);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    pulse();
+    return { stop: () => { cancelled = true; cancelAnimationFrame(raf); sh.setAttribute("opacity", "0"); } };
+  }
+
+  function loopAngles(section) {
+    const tabs = section.querySelectorAll(".angle-tab");
+    const readout = section.querySelector("#angleReadoutMain");
+    function setAngle(a) {
+      tabs.forEach(x => x.classList.toggle("active", parseInt(x.dataset.angle, 10) === a));
+      const tilt = a === 30 ? 0.10 : (a === -30 ? -0.10 : 0);
+      buildHandles("angleHandles", 18, "#011F5B", tilt);
+      if (readout) readout.textContent = `angle: ${a > 0 ? "+" : ""}${a}°`;
+    }
+    const seq = [-30, 0, 30, 0];
+    let i = 0;
+    setAngle(seq[0]);
+    const id = setInterval(() => { i = (i + 1) % seq.length; setAngle(seq[i]); }, 1100);
+    return { stop: () => clearInterval(id) };
+  }
+
+  function loopSam3(section) {
+    const scan = section.querySelector("#scanSam3");
+    let cancelled = false;
+    let timers = [];
+    function clearAll() {
+      timers.forEach(clearTimeout); timers = [];
+      section.querySelectorAll(".seg-box, .seg-label").forEach(b => b.classList.remove("show"));
+    }
+    function play() {
+      if (cancelled) return;
+      clearAll();
+      if (scan) {
+        scan.classList.remove("run");
+        void scan.offsetWidth;
+        scan.classList.add("run");
+      }
+      for (let k = 0; k < 12; k++) {
+        timers.push(setTimeout(() => {
+          section.querySelectorAll(`.seg-box[data-i="${k}"], .seg-label[data-i="${k}"]`)
+            .forEach(el => el.classList.add("show"));
+        }, 700 + k * 120));
+      }
+      timers.push(setTimeout(play, 4800));
+    }
+    play();
+    return { stop: () => { cancelled = true; timers.forEach(clearTimeout); clearAll(); } };
+  }
+
+  function loopVit(section) {
+    const cells = section.querySelectorAll(".vit-cell-main");
+    const countEl = section.querySelector("#vitCountMain");
+    const inlineEl = section.querySelector("#peakCountInlineMain");
+    let cancelled = false;
+    let timers = [];
+    function clearAll() {
+      timers.forEach(clearTimeout); timers = [];
+      cells.forEach(c => c.setAttribute("opacity", "0"));
+      if (countEl) countEl.textContent = "—";
+      if (inlineEl) inlineEl.textContent = "—";
+      const dots = section.querySelector("#peakDotsMain");
+      if (dots) dots.innerHTML = "";
+      const curve = section.querySelector("#peakCurveMain");
+      if (curve) curve.setAttribute("d", "");
+    }
+    function play() {
+      if (cancelled) return;
+      clearAll();
+      cells.forEach((c, k) => timers.push(setTimeout(() => c.setAttribute("opacity", "1"), 100 + k * 8)));
+      // count up to 8
+      const target = 8;
+      let n = 0;
+      const start = performance.now();
+      function step(t) {
+        if (cancelled) return;
+        const p = Math.min(1, (t - start) / 1500);
+        n = Math.round(p * target);
+        if (countEl) countEl.textContent = n;
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          drawPeakGraph("peakCurveMain", "peakDotsMain", target, (k) => { if (inlineEl) inlineEl.textContent = k; });
+        }
+      }
+      timers.push(setTimeout(() => requestAnimationFrame(step), 800));
+      timers.push(setTimeout(play, 6500));
+    }
+    play();
+    return { stop: () => { cancelled = true; timers.forEach(clearTimeout); clearAll(); } };
+  }
+
+  function loopRef(section) {
+    const counts = [2, 4, 1, 8, 6, 2, 2];
+    let cancelled = false;
+    let timers = [];
+    function clearAll() {
+      timers.forEach(clearTimeout); timers = [];
+      counts.forEach((c, idx) => {
+        const tr = section.querySelector(`#refTableMain tr[data-row="${idx}"]`);
+        if (!tr) return;
+        const ctTd = tr.querySelectorAll(".ct")[1];
+        const mtTd = tr.querySelector(".mt");
+        if (ctTd) ctTd.textContent = "—";
+        if (mtTd) mtTd.textContent = "—";
+        tr.classList.remove("match");
+      });
+    }
+    function play() {
+      if (cancelled) return;
+      clearAll();
+      counts.forEach((c, idx) => {
+        timers.push(setTimeout(() => {
+          const tr = section.querySelector(`#refTableMain tr[data-row="${idx}"]`);
+          if (!tr) return;
+          const ctTd = tr.querySelectorAll(".ct")[1];
+          const mtTd = tr.querySelector(".mt");
+          if (ctTd) ctTd.textContent = c;
+          if (mtTd) mtTd.textContent = "✓";
+          tr.classList.add("match");
+        }, 300 + idx * 220));
+      });
+      timers.push(setTimeout(play, 4500));
+    }
+    play();
+    return { stop: () => { cancelled = true; timers.forEach(clearTimeout); clearAll(); } };
+  }
+
+  const factories = {
+    "capture": loopShutter,
+    "angle":   loopAngles,
+    "sam3":    loopSam3,
+    "vit":     loopVit,
+    "ref":     loopRef,
+  };
+
+  // ====================== HOVER-TRIGGERED ANIMATIONS ======================
+  // Each [data-anim] section starts its loop on mouseenter and stops on mouseleave.
+  const sections = document.querySelectorAll("[data-anim]");
+  sections.forEach(sec => {
+    const anim = sec.dataset.anim;
+    const key = sec.dataset.stage + "/" + anim;
+    sec.addEventListener("mouseenter", () => {
+      if (!loops[key] && factories[anim]) {
+        loops[key] = factories[anim](sec);
+        sec.classList.add("is-playing");
+      }
+    });
+    sec.addEventListener("mouseleave", () => {
+      if (loops[key]) {
+        loops[key].stop();
+        loops[key] = null;
+        sec.classList.remove("is-playing");
+      }
+    });
+    // Touch devices: tap to start, tap again to stop
+    sec.addEventListener("click", (e) => {
+      // ignore clicks on angle tabs (handled below) or buttons inside
+      if (e.target.closest(".angle-tab")) return;
+      if (loops[key]) {
+        loops[key].stop(); loops[key] = null; sec.classList.remove("is-playing");
+      } else if (factories[anim]) {
+        loops[key] = factories[anim](sec);
+        sec.classList.add("is-playing");
+      }
+    });
+  });
+
+  // Allow user to click an angle tab manually (resets the auto-cycle for that section)
+  document.querySelectorAll(".angle-tab").forEach(t => {
+    t.addEventListener("click", () => {
+      const sec = t.closest("[data-anim='angle']");
+      const key = sec.dataset.stage + "/angle";
+      if (loops[key]) { loops[key].stop(); loops[key] = null; }
+      const a = parseInt(t.dataset.angle, 10);
+      const tilt = a === 30 ? 0.10 : (a === -30 ? -0.10 : 0);
+      document.querySelectorAll(".angle-tab").forEach(x => x.classList.toggle("active", x === t));
+      buildHandles("angleHandles", 18, "#011F5B", tilt);
+      const r = sec.querySelector("#angleReadoutMain");
+      if (r) r.textContent = `angle: ${a > 0 ? "+" : ""}${a}°`;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
